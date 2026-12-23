@@ -5,6 +5,7 @@ require('dotenv').config();
 
 const connectDB = require('./config/db');
 const positionsRouter = require('./routes/positions');
+const pnlRouter = require('./routes/pnl');
 const errorHandler = require('./middleware/errorHandler');
 
 const app = express();
@@ -22,6 +23,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 
 // API
 app.use('/api/positions', positionsRouter);
+app.use('/api/pnl', pnlRouter);
 
 // fallback на index.html для SPA
 app.get('*', (req, res) => {

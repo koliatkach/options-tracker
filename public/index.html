@@ -10,7 +10,7 @@
 <div class="container">
     <h1>📊 Трекер Опціонів</h1>
 
-    <!-- Статистика -->
+    <!-- Статистика + кнопка обнулення -->
     <div class="stats">
         <div class="stat-card">
             <div class="value white" id="stat-total">0</div>
@@ -22,11 +22,17 @@
         </div>
         <div class="stat-card">
             <div class="value" id="stat-pnl">$0</div>
-            <div class="label">Загальний реалізований P&L</div>
+            <div class="label">Реалізований P&L (з останнього обнулення)</div>
+        </div>
+        <div class="stat-card">
+            <button class="btn-secondary" id="btn-reset-pnl" style="width:100%; margin-top:8px;">
+                Обнулити PnL
+            </button>
+            <div class="label" style="margin-top:6px;">Значення буде збережено в історії</div>
         </div>
     </div>
 
-    <!-- Форма -->
+    <!-- Форма нової позиції -->
     <div class="card">
         <h2>➕ Нова позиція</h2>
         <div class="form-grid">
@@ -67,7 +73,7 @@
         <button class="btn-primary" id="btn-add">Додати</button>
     </div>
 
-    <!-- Таблиця позицій -->
+    <!-- Позиції -->
     <div class="card">
         <div class="header-row">
             <h2>📋 Позиції</h2>
@@ -89,6 +95,17 @@
             <div class="empty-state">
                 <span>📭</span>
                 Позицій ще немає.
+            </div>
+        </div>
+    </div>
+
+    <!-- Історія обнулень PnL -->
+    <div class="card">
+        <h2>🕒 Історія обнулень PnL</h2>
+        <div id="pnl-resets-table">
+            <div class="empty-state">
+                <span>📭</span>
+                Обнулень ще не було.
             </div>
         </div>
     </div>

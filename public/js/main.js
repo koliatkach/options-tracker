@@ -1,6 +1,7 @@
 // Точка входу — ініціалізація і координація модулів
 (function () {
     let positions = [];
+    let pnlResets = [];
     let autoRefreshTimer = null;
     let currentType = 'options'; // за замовчуванням вкладка "Опціони"
 
@@ -70,7 +71,7 @@
         renderWithFilter();
     });
 
-    // кнопка додавання
+    // кнопка додавання позиції
     document.getElementById('btn-add').addEventListener('click', async () => {
         const date = document.getElementById('inp-date').value;
         const ticker = document.getElementById('inp-ticker').value.trim().toUpperCase();
@@ -114,11 +115,27 @@
         }
     });
 
+    // кнопка "Обнулити PnL"
+    document.getElementById('btn-reset-pnl').addEventListener('click', async () => {
+        if (!confirm('Обнулити реалізований PnL? Поточне значення буде збережено в історії.')) return;
+        try {
+            await API.resetPnl();
+            await loadAndRender();
+        } catch (e) {
+            alert(e.message);
+        }
+    });
+
     async function loadAndRender() {
         try {
-            positions = await API.getPositions();
+            [positions, pnlResets] = await Promise.all([
+                API.getPositions(),
+                API.getPnlResets()
+            ]);
+
             renderWithFilter();
-            Stats.update(positions);
+            Stats.update(positions, pnlResets);
+            renderPnlResets();
         } catch (e) {
             console.error(e);
         }
@@ -127,6 +144,49 @@
     function renderWithFilter() {
         const status = document.getElementById('filter-status').value;
         Render.positions(positions, { status, type: currentType });
+    }
+
+    function renderPnlResets() {
+        const container = document.getElementById('pnl-resets-table');
+        if (!pnlResets || pnlResets.length === 0) {
+            container.innerHTML = `
+                <div class="empty-state">
+                    <span>📭</span>
+                    Обнулень ще не було.
+                </div>`;
+            return;
+        }
+
+        const rows = pnlResets.map(r => {
+            const d = new Date(r.date);
+            const dateStr = d.toLocaleString('uk-UA', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+            const amt = r.amount || 0;
+            const amtHtml = `<span class="${amt >= 0 ? 'green' : 'red'}">${amt >= 0 ? '+' : ''}$${amt.toFixed(2)}</span>`;
+            return `
+                <tr>
+                    <td>${dateStr}</td>
+                    <td>${amtHtml}</td>
+                </tr>
+            `;
+        }).join('');
+
+        container.innerHTML = `
+            <table>
+                <thead>
+                    <tr>
+                        <th>Дата</th>
+                        <th>P&L на момент обнулення</th>
+                    </tr>
+                </thead>
+                <tbody>${rows}</tbody>
+            </table>
+        `;
     }
 
     function startAutoRefresh() {

@@ -41,5 +41,22 @@ const API = {
             throw new Error(err.error || 'Помилка видалення позиції');
         }
         return res.json();
+    },
+
+    async getPnlResets() {
+        const res = await fetch('/api/pnl/resets');
+        if (!res.ok) throw new Error('Помилка завантаження історії PnL');
+        return res.json();
+    },
+
+    async resetPnl() {
+        const res = await fetch('/api/pnl/reset', {
+            method: 'POST'
+        });
+        if (!res.ok) {
+            const err = await res.json().catch(() => ({}));
+            throw new Error(err.error || 'Помилка обнулення PnL');
+        }
+        return res.json();
     }
 };

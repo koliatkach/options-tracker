@@ -51,7 +51,7 @@ const PositionSchema = new mongoose.Schema({
         type: Number,
         required: true
     },
-    // тільки для фʼючерсів: довжина стопу в ціні
+    // тільки для фʼючерсів: довжина стопу
     stopSize: {
         type: Number,
         default: null
